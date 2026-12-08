@@ -26,7 +26,7 @@
 
 		<form class="card token-form" id="token-form" hidden>
 			<h2>Token Sentry</h2>
-			<p class="sub">Le dashboard lit les données avec votre propre accès Sentry. Créez un token dans Sentry → <a href="https://ks2-vn.sentry.io/settings/account/api/auth-tokens/" target="_blank" rel="noopener">User Settings → Personal Tokens</a> avec le scope <code>org:read</code>, puis collez-le ici. Il reste dans ce navigateur uniquement.</p>
+			<p class="sub">Collez le token Sentry du dashboard (token de l'intégration interne, transmis en privé). Un token personnel ne marche pas : Sentry le refuse depuis une page web. Le token reste dans ce navigateur uniquement.</p>
 			<p class="error" id="token-msg" hidden></p>
 			<div class="token-row">
 				<input type="password" id="token-input" autocomplete="off" spellcheck="false" placeholder="sntryu_…" aria-label="Token Sentry" />

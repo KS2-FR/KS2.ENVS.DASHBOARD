@@ -81,7 +81,10 @@ const sentry = (endpoint, args) =>
 		const r = await fetch(`${SENTRY_API}/${endpoint}/?${u}`, { headers: { Authorization: `Bearer ${getToken()}` } });
 		const body = await r.json().catch(() => null);
 		if (r.status === 401 || r.status === 403) throw Object.assign(new Error("Token Sentry refusé : il est invalide, expiré ou n'a pas le scope org:read."), { auth: true });
-		if (!r.ok) throw new Error(`Sentry ${r.status} sur ${endpoint} : ${body?.detail ?? r.statusText}\nRequête : ${args.query}`);
+		const detail = body?.detail ?? (typeof body === "string" ? body : r.statusText);
+		// Sentry refuse un token utilisé depuis un site non déclaré (cas d'un token personnel) : seul un token d'intégration interne avec ce site autorisé marche.
+		if (String(detail).startsWith("Invalid origin")) throw Object.assign(new Error(`Sentry refuse ce token depuis ${location.origin}. Utilisez le token de l'intégration interne du dashboard, qui autorise ce site (voir le README).`), { auth: true });
+		if (!r.ok) throw new Error(`Sentry ${r.status} sur ${endpoint} : ${detail}\nRequête : ${args.query}`);
 		return body;
 	});
 const table = (field, query, extra = {}) => sentry("events", { field, query, ...extra }).then((b) => b.data ?? []);
