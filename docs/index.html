@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Appels API du front — Sentry</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500&display=swap" />
+	<link rel="stylesheet" href="style.css" />
+	<!-- Version figée + empreinte (integrity) : la page manipule un token, un CDN modifié ne doit pas pouvoir s'exécuter. -->
+	<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+</head>
+<body>
+	<main class="ar">
+		<header>
+			<h1 id="title">Appels API du front</h1>
+			<p class="lede" id="lede">Chargement…</p>
+			<p class="scope" id="scope"></p>
+			<div class="filters">
+				<label>Environnement <select id="env-select"></select></label>
+				<label>Période <select id="period-select"></select></label>
+				<button type="button" class="link-btn" id="token-change">Changer de token</button>
+			</div>
+		</header>
+
+		<form class="card token-form" id="token-form" hidden>
+			<h2>Token Sentry</h2>
+			<p class="sub">Le dashboard lit les données avec votre propre accès Sentry. Créez un token dans Sentry → <a href="https://ks2-vn.sentry.io/settings/account/api/auth-tokens/" target="_blank" rel="noopener">User Settings → Personal Tokens</a> avec le scope <code>org:read</code>, puis collez-le ici. Il reste dans ce navigateur uniquement.</p>
+			<p class="error" id="token-msg" hidden></p>
+			<div class="token-row">
+				<input type="password" id="token-input" autocomplete="off" spellcheck="false" placeholder="sntryu_…" aria-label="Token Sentry" />
+				<button type="submit">Enregistrer</button>
+			</div>
+		</form>
+
+		<p class="error" id="error" hidden></p>
+
+		<section class="kpis" id="kpis"></section>
+
+		<section>
+			<h2>Volume et latence dans le temps</h2>
+			<div class="two">
+				<div class="card"><h2>Appels</h2><div class="chart" id="vol"></div></div>
+				<div class="card"><h2>p95 (ms)</h2><div class="chart" id="p95"></div></div>
+			</div>
+		</section>
+
+		<section class="card">
+			<h2>Où part le temps d'attente</h2>
+			<p class="sub">Les 12 appels qui cumulent le plus de temps (nombre d'appels × durée). Survolez une barre pour le détail.</p>
+			<div class="bars" id="top-bars"></div>
+		</section>
+
+		<section class="card">
+			<h2>Pics de lenteur : appels de plus de 3 s</h2>
+			<p class="sub">Une moyenne cache les pics : un appel de 24 s sur 500 ne la fait bouger que de 50 ms. Pour chaque chemin : le nombre d'appels qui ont dépassé 3 s, et en dessous la durée de son appel le plus long.</p>
+			<div class="bars" id="slow-bars"></div>
+		</section>
+
+		<section class="card">
+			<h2>Les 30 appels les plus lents</h2>
+			<p class="sub">Appels individuels, du plus long au plus court. Le lien ouvre la trace dans Sentry.</p>
+			<div class="tablewrap"><table class="table" id="slowest"></table></div>
+		</section>
+
+		<section class="card">
+			<h2>Tous les appels</h2>
+			<p class="sub">Triés par temps cumulé. {id}, {uuid}, {chemin}, {site} et {n} marquent les chemins regroupés.</p>
+			<div class="tablewrap"><table class="table" id="all"></table></div>
+		</section>
+
+		<details>
+			<summary>À savoir sur ces chiffres</summary>
+			<ul>
+				<li>Durées mesurées dans le navigateur : elles incluent le réseau et le proxy, pas seulement le temps de traitement du serveur.</li>
+				<li>Sentry n'enregistre un appel que s'il a lieu pendant un chargement de page ou une navigation. Des appels déclenchés plus tard, par un clic par exemple, peuvent manquer.</li>
+				<li>Le quota Sentry de l'organisation est dépassé par moments et une partie des mesures est alors jetée : les volumes sont sous-estimés.</li>
+				<li>Les paramètres d'URL ne sont pas enregistrés par Sentry : tous les appels à une même URL sont regroupés, quels que soient leurs paramètres.</li>
+				<li>Le tableau montre les chemins regroupés et les 50 autres appels les plus coûteux. Les appels de plus de 3 s sont comptés sur les 100 URL qui en ont le plus.</li>
+				<li>Échec : appel terminé en erreur (réponse HTTP en erreur ou requête interrompue).</li>
+			</ul>
+		</details>
+	</main>
+	<div class="tip" id="tip" hidden></div>
+	<script src="app.js"></script>
+</body>
+</html>
